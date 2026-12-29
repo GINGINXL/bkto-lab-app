@@ -1,0 +1,20 @@
+// 像素武器：art(種類, 模式)
+function art(kind,mode){const G={},P=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>0&&y>0&&x<31&&y<31)G[x+','+y]=c};
+ const ln=(x0,y0,x1,y1,c,dx=0,dy=0)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))*2||1;for(let i=0;i<=n;i++)P(x0+(x1-x0)*i/n+dx,y0+(y1-y0)*i/n+dy,c)};
+ const poly=(p,f)=>{for(let y=0;y<32;y++)for(let x=0;x<32;x++){let k=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)k=!k}if(k)P(x,y,typeof f==='function'?f(x,y):f)}};
+ const disc=(cx,cy,q,f)=>{for(let y=-q;y<=q;y++)for(let x=-q;x<=q;x++)if(x*x+y*y<=q*q+q*.6)P(cx+x,cy+y,typeof f==='function'?f(x,y):f)};
+ const grip=(x0,y0,x1,y1)=>{ln(x0,y0,x1,y1,'#8b5a2c');ln(x0,y0,x1,y1,'#5a3a1e',1,0);const n=Math.abs(x1-x0);for(let i=1;i<n;i+=3)P(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,'#d0ad70')};
+ const blade=(x0,y0,x1,y1,s,a,b,c)=>{ln(x0,y0,x1,y1,b);ln(x0,y0,x1,y1,b,s,0);ln(x0,y0,x1-s,y1+1,a,-s,0);ln(x0,y0,x1-s,y1+1,a,0,-1);ln(x0,y0,x1,y1+1,c,s*2,0);ln(x0,y0,x1,y1+1,c,s,1)};
+ if(kind==='sword'){blade(12,20,27,5,1,'#e4f8fc','#7fc4d6','#3f7f96');P(28,3,'#fff');P(28,4,'#e4f8fc');P(27,4,'#e4f8fc');grip(8,24,4,28);disc(10,22,4,(x,y)=>x*x+y*y>11?'#c8932f':'#fff6dc');ln(10,22,10,19,'#071c1d');ln(10,22,12,22,'#c4504a');disc(4,28,1,'#e5b454')}
+ if(kind==='bow'){for(let a=-94;a<=4;a+=1.2){const t=a*Math.PI/180,q=Math.abs(a+45);for(let k=0;k<(q<14?4:q<38?3:2);k++)P(7+(19-k)*Math.cos(t),25+(19-k)*Math.sin(t),q<14?['#8b5a2c','#d0ad70','#8b5a2c','#5a3a1e'][k]:k===0?'#d5fff0':k===1?'#78cdbb':'#3b8a7a')}
+  ln(8,7,25,24,'#f1ead6');ln(6,26,25,7,'#d0ad70');[[27,5],[26,5],[27,6],[25,5],[27,7],[26,6]].forEach(a=>P(a[0],a[1],'#f4efe2'));ln(5,24,8,24,'#c4504a');ln(8,27,8,24,'#c4504a');ln(4,26,6,26,'#e58a80');ln(6,28,6,26,'#e58a80')}
+ if(kind==='cross'){ln(5,27,23,9,'#8b5a2c');ln(5,27,23,9,'#b58b50',0,-1);ln(5,27,23,9,'#5a3a1e',1,0);ln(5,27,9,23,'#5a3a1e',1,1);ln(4,26,8,22,'#b58b50');for(let i=0;i<=30;i++){const t=i/30,x=(1-t)**2*9+2*t*(1-t)*26+t*t*27,y=(1-t)**2*5+2*t*(1-t)*6+t*t*23;P(x,y,'#d5e4e0');P(x-1,y+1,'#78cdbb');P(x-1,y,'#a9cfc6')}ln(9,6,14,18,'#f1ead6');ln(26,23,14,18,'#f1ead6');ln(14,18,27,5,'#e5b454');P(28,4,'#fff');P(28,3,'#fff');P(29,3,'#fff');ln(13,22,15,24,'#d0ad70')}
+ if(kind==='twin'){const f=(s,o)=>{const X=x=>s>0?x:32-x;blade(X(12),20,X(26),6,s,o?'#f3eaff':'#d9c8f5',o?'#b9a0e6':'#9378c8',o?'#7355ad':'#55408a');P(X(27),4,'#fff');P(X(27),5,'#fff');ln(X(8),18,X(14),24,'#e5b454');ln(X(9),18,X(14),23,'#fff0b8');grip(X(10),22,X(5),27);disc(X(5),27,1,'#e5b454')};f(-1,0);f(1,1)}
+ if(kind==='star'){const c=16,p=[[16,2],[19.5,12.5],[30,16],[19.5,19.5],[16,30],[12.5,19.5],[2,16],[12.5,12.5]];poly(p,(x,y)=>{const a=x-c,b=y-c,h=Math.abs(a)>Math.abs(b);return h?(b<0?'#d9c8f5':'#6d52a3'):(a<0?'#f3eaff':'#9378c8')});disc(16,16,4,'#e5b454');disc(16,16,2,'#071c1d');P(14,13,'#fff0b8');P(13,14,'#fff0b8')}
+ if(kind==='hammer'){grip(16,16,5,27);ln(16,16,5,27,'#b58b50',0,-1);poly([[13,6],[20,0.5],[31,11.5],[25,18]],(x,y)=>{const v=x-y;return v<9?'#ffd2b0':v<16?'#ef9a6c':'#b5623a'});poly([[11.5,7.5],[14,5],[26.5,17.5],[24,20]],(x,y)=>x+y<27?'#fff0b8':'#e5b454');disc(5,27,1,'#e5b454');disc(21,10,2,'#fff0b8');P(21,10,'#c4504a');P(20,10,'#c4504a');P(22,10,'#c4504a')}
+ if(mode==='rust')Object.keys(G).forEach((k,i)=>{const[x,y]=k.split(',').map(Number),v=(x*7+y*13+x*y)%5;G[k]=mix(G[k],v<2?'#8b4a2a':'#6b5a4a',v<2?.8:.55)});
+ const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d');
+ for(const k in G){const[x,y]=k.split(',').map(Number);[[1,0],[-1,0],[0,1],[0,-1]].forEach(o=>{if(!G[(x+o[0])+','+(y+o[1])]){g.fillStyle=mode==='dark'?'#4f7a6f':'#020d0d';g.fillRect(x+o[0],y+o[1],1,1)}})}
+ for(const k in G){const[x,y]=k.split(',').map(Number);g.fillStyle=mode==='dark'?'#1f423b':G[k];g.fillRect(x,y,1,1)}return c}
+function mix(a,b,t){const h=s=>{s=s.slice(1);if(s.length===3)s=[...s].map(q=>q+q).join('');return[0,2,4].map(i=>parseInt(s.slice(i,i+2),16))};const x=h(a),y=h(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+const Q={g:'#f0c763',b:'#5fa8e8',n:'#62c98a',w:'#c9d2c8',r:'#8b4a2a'};
