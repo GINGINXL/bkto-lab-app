@@ -35,14 +35,16 @@ const tintC={};
 function tint(id,c,k=.3){const key=id+c+k;if(tintC[key])return tintC[key];const e=document.createElement('canvas');e.width=32;e.height=40;const q=e.getContext('2d');q.drawImage(BKTO_CHARS.render(id,1),0,0);q.globalCompositeOperation='source-atop';q.globalAlpha=k;q.fillStyle=c;q.fillRect(0,0,32,40);return tintC[key]=e}
 // 場景裡會動的部分。每個動作都對應真實狀態：艙裡有分身＝考試中，灰＝剛淘汰，門亮＝有人在考那一關，站在寶箱前＝過兩關等你決定
 const CX=[64,148,232,316];
+const standby=(S,m)=>!mainV(S,m.id)&&!vers(S,m.id,['out']).some(o=>Date.now()/1000-o.ended<86400);
 function actors(g,S,t,still){const r=(x,y,w,h,c,a=1)=>{g.globalAlpha=a;g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h);g.globalAlpha=1},T=still?0:t/1000;
- S.members.forEach((m,i)=>{const cx=CX[i],x=cx-32,v=mainV(S,m.id),dead=!v&&vers(S,m.id,['out']).find(o=>Date.now()/1000-o.ended<7*86400),on=v||dead,col=v?m.c:'#8fa3a5';
+ S.members.forEach((m,i)=>{const cx=CX[i],x=cx-32,v=mainV(S,m.id),dead=!v&&vers(S,m.id,['out']).find(o=>Date.now()/1000-o.ended<86400),on=v||dead,col=v?m.c:'#8fa3a5';
   if(on){r(x,134,32,60,col,.3);r(x,134,32,2,'#fff',.55);r(x,136,32,58,'#04181a',.12);r(x+4,136,24,58,col,.1);g.globalAlpha=v?1:.7;g.drawImage(tint(m.sprite,col,v?.3:.7),x,Math.round(v?145+Math.sin(T*1.3+i)*3:153));g.globalAlpha=1;
    if(v)for(let j=0;j<8;j++){const y=190-((T*(7+j%3*3)+j*13+i*5)%56);r(x+4+(j*11)%25+Math.sin(T*2+j)*1.2,y,j%3?1:2,j%3?1:2,'#fff',.75)}}
+  let hp=null;if(!on){const p=still?{C:SK.CLIPS[0],T:3.2}:SK.plan(t,i,S.queue.some(q=>q.m===m.id));SK.run(g,p.C,i,m,p.T);hp=SK.hop(p.C,i,p.T,p.talk)}      // 空艙：待命的複製人，底座的燈不亮
   r(x,128,1,66,'#cfeee9',.65);r(x+31,128,1,66,'#cfeee9',.45);r(x+3,131,2,50,'#fff',.35);r(x+6,131,1,34,'#fff',.22);
   const p=v?prog(v):0;for(let k=0;k<8;k++)r(x+1+k*4,200,3,3,v&&k<p*8-.001?m.c:'#1b2f2c',v&&k===Math.floor(p*8)&&!still&&Math.sin(T*4)>0?.6:1);
   if(m.ok===false&&(still||Math.sin(T*5)>0))r(x+12,121,8,3,'#ff5a48');
-  g.drawImage(BKTO_CHARS.render(m.sprite,1),cx+5,171+(m.ok!==false&&Math.sin(T*1.7+i*2)>.92?-1:0))});
+  g.drawImage(BKTO_CHARS.render(m.sprite,1),cx+5,171+(hp!==null?hp:m.ok!==false&&Math.sin(T*1.7+i*2)>.92?-1:0))});
  [1,2].forEach(k=>{const a=S.ver.some(v=>v.status==='testing'&&v.gate===k),X=k===1?388:434;r(X-13,51,26,96,'#071c1d',a?.12+.1*Math.sin(T*2+k):.72)});
  const w=waiting(S);if(w.length){const f=.75+.25*Math.sin(T*3);r(396,176,34,14,'#f6dca0',.22*f);r(404,168,2,22,'#f6dca0',.35*f);r(396,183,34,7,'#071c1d');r(398,177,30,8,'#b58b50');r(399,178,28,1,'#e3c27c');const y=171+Math.round(Math.sin(T*2)*1.5);r(406,y,14,14,'#fff6dc');[3,6,9].forEach((d,j)=>r(408,y+d,[10,8,9][j],1,'#8b6a26'));g.drawImage(tint(mem(S,w[0].m).sprite,'#f0c763',.28),430,171)}
  for(let i=0;i<11;i++){const x=[40,112,205,352,372,448,116,200,286,444,34][i]+Math.sin(T*.6+i*2)*7,y=[130,142,136,128,176,180,200,176,132,36,176][i]+Math.cos(T*.5+i)*4,a=still?.8:.35+.55*Math.max(0,Math.sin(T*1.5+i*1.9));r(x-1,y-1,3,3,'#d9f58a',a*.3);r(x,y,1,1,'#f4ffb8',a)}
