@@ -18,6 +18,10 @@ function line(S,m){const T=vers(S,m.id,['testing']),v=mainV(S,m.id);if(waiting(S
  const n=S.queue.filter(x=>x.m===m.id).length;return n?[`${n} 個新版排隊中`,'']:['正在找下一個改法','mu']}
 function headline(S){const w=waiting(S)[0],T=S.ver.filter(v=>v.status==='testing');if(!S.rules_ok)return'上鎖的規則被改過，請先確認。';if(S.down.length)return S.down.join('、')+'的資料斷了，這段時間不算。';if(w)return`「${w.name}」過了兩關，等你決定。`;
  if(T.length)return`${T.length} 個新版正在考試。`;return S.started?'目前沒有新版在考，週一會放新的進來。':`帳對完了，${day(S.first)} ${wk(S.first)} ${hm(S.first)} 開始第一次演化。`}
+// 項目原有的策略：先考它自己的試，過關才拿來演化
+const roster=(S,m)=>(S.strat?S.strat.rows:[]).filter(r=>r.m===m);
+const rosterNote=(S,m)=>{const c=S.strat&&S.strat.count[m];return c?`考試中 ${c.exam} 個，過關 ${c.passed} 個${m==='tm'?'（標的太多，只列過關和新的）':''}`:''};
+const rstat=r=>r.stop?['停止演化','mu']:r.status==='passed'?[r.spec?'過關，可以演化':'過關，還要接上紀錄','go']:[`${r.unit==='項'?'考核':'考試'} ${r.n}／${r.need} ${r.unit}`,''];
 const outcome=v=>v.status==='testing'?gateText(v):v.status==='out'?'淘汰，'+v.why_end:v.status==='active'?'使用中':v.rust?'生鏽，建議換下':'過兩關';
 const tier=v=>{const p=(v.res&&v.res.per100)||((v.card||{}).per100)||0;return v.rust?'r':p>=.1?'g':p>=.05?'b':p>=.02?'n':'w'};
 const QN={g:'每 100U 每天 0.10U 以上',b:'0.05U 以上',n:'0.02U 以上',w:'有賺，不到 0.02U',r:'生鏽，成績變差'};
