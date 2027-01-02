@@ -21,7 +21,8 @@ function headline(S){const w=waiting(S)[0],T=S.ver.filter(v=>v.status==='testing
 // 項目原有的策略：先考它自己的試，過關才拿來演化
 const roster=(S,m)=>(S.strat?S.strat.rows:[]).filter(r=>r.m===m);
 const rosterNote=(S,m)=>{const c=S.strat&&S.strat.count[m];return c?`考試中 ${c.exam} 個，過關 ${c.passed} 個${m==='tm'?'（標的太多，只列過關和新的）':''}`:''};
-const rstat=r=>r.stop?['停止演化','mu']:r.status==='passed'?[r.spec?'過關，可以演化':'過關，還要接上紀錄','go']:[`${r.unit==='項'?'考核':'考試'} ${r.n}／${r.need} ${r.unit}`,''];
+const rstat=r=>r.stop?['停止演化','mu']:r.block?[r.block.startsWith('實盤')?'實盤對不上，不演化':'沒機會，不演化','dn']:r.status==='passed'?[r.spec?'過關，可以演化':'過關，還要接上紀錄','go']:[`${r.unit==='項'?'考核':'考試'} ${r.n}／${r.need} ${r.unit}`,''];
+const liveRows=S=>(S.live||[]).map(r=>({name:r.name,play:r.play,on:r.mode==='live',pnl:r.pnl,tries:r.tries,fills:r.fills,sim:r.simhit,bp:r.bp==null?null:r.bp/100,simbp:r.simbp==null?null:r.simbp/100,hold:r.hold}));
 const outcome=v=>v.status==='testing'?gateText(v):v.status==='out'?'淘汰，'+v.why_end:v.status==='active'?'使用中':v.rust?'生鏽，建議換下':'過兩關';
 const tier=v=>{const p=(v.res&&v.res.per100)||((v.card||{}).per100)||0;return v.rust?'r':p>=.1?'g':p>=.05?'b':p>=.02?'n':'w'};
 const QN={g:'每 100U 每天 0.10U 以上',b:'0.05U 以上',n:'0.02U 以上',w:'有賺，不到 0.02U',r:'生鏽，成績變差'};
